@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Кликер · Сила клика и автокликер</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0a0f1e 0%, #0c1225 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* главная карточка игры */
+    .game-container {
+      max-width: 580px;
+      width: 100%;
+      background: rgba(18, 25, 45, 0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 3.5rem;
+      padding: 1.8rem 1.8rem 2.2rem;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(90, 150, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    /* шапка со score */
+    .score-area {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 2.5rem;
+      padding: 0.8rem 1.2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .score-label {
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: #b3ceff;
+      background: rgba(0, 30, 70, 0.6);
+      display: inline-block;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+    }
+
+    .score-value {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #f5f9ff;
+      text-shadow: 0 4px 12px rgba(0, 160, 255, 0.4);
+      letter-spacing: 2px;
+      word-break: break-word;
+      line-height: 1.1;
+      margin-top: 0.25rem;
+      font-family: 'Monaco', 'Courier New', monospace;
+    }
+
+    /* клик-кнопка гигант */
+    .clicker-button {
+      background: radial-gradient(circle at 30% 20%, #ffd966, #ffaa33);
+      width: 100%;
+      border: none;
+      border-radius: 3rem;
+      padding: 2rem 1rem;
+      margin: 1rem 0 1.8rem 0;
+      font-size: 2.8rem;
+      font-weight: bold;
+      color: #2a1f0c;
+      text-shadow: 0 2px 4px rgba(255, 215, 130, 0.9);
+      cursor: pointer;
+      transition: transform 0.08s linear, box-shadow 0.15s ease;
+      box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 200, 0.8);
+      letter-spacing: 0.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .clicker-button:active {
+      transform: scale(0.97);
+      box-shadow: 0 8px 20px -5px black;
+    }
+
+    /* инфо панель (статы) */
+    .stats-panel {
+      background: rgba(10, 16, 30, 0.7);
+      border-radius: 2rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.8rem;
+      border: 1px solid rgba(72, 120, 255, 0.3);
+    }
+
+    .stat-card {
+      background: #0f1629;
+      flex: 1;
+      min-width: 110px;
+      border-radius: 1.6rem;
+      padding: 0.6rem 0.2rem;
+      text-align: center;
+      box-shadow: inset 0 0 2px #2f3b6e, 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #8aa7e8;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #ffdd88;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 0.7rem;
+      color: #95adf0;
+    }
+
+    /* секция улучшений */
+    .upgrades {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .upgrade-card {
+      background: linear-gradient(115deg, #111b2f 0%, #0e162b 100%);
+      border-radius: 1.8rem;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      border: 1px solid rgba(80, 140, 255, 0.4);
+      transition: all 0.2s;
+    }
+
+    .upgrade-info {
+      flex: 2;
+    }
+
+    .upgrade-name {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: #eef5ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upgrade-desc {
+      font-size: 0.75rem;
+      color: #8aa0ce;
+      margin-top: 0.2rem;
+    }
+
+    .upgrade-cost {
+      background: #00000066;
+      border-radius: 60px;
+      padding: 0.2rem 0.8rem;
+      font-weight: bold;
+      color: #ffc857;
+      font-family: monospace;
+      font-size: 1.1rem;
+    }
+
+    button.buy-btn {
+      background: #2a3a60;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.1s linear;
+      box-shadow: 0 2px 6px black;
+      min-width: 95px;
+    }
+
+    button.buy-btn:active {
+      transform: scale(0.96);
+    }
+
+    button.buy-btn:disabled {
+      opacity: 0.5;
+      transform: none;
+      cursor: not-allowed;
+      filter: grayscale(0.1);
+    }
+
+    .reset-btn {
+      background: rgba(30, 20, 40, 0.9);
+      border: 1px solid #ff7780;
+      color: #ffb7bb;
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .reset-btn:active {
+      background: #3a2535;
+      transform: scale(0.98);
+    }
+
+    /* анимация всплывающих цифр */
+    .float-number {
+      position: fixed;
+      pointer-events: none;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffdb7e;
+      text-shadow: 0 0 5px #ff8c00;
+      z-index: 1000;
+      animation: floatUpFade 0.9s ease-out forwards;
+      font-family: monospace;
+    }
+
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translateY(0px) scale(0.7);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-35px) scale(1.1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-80px) scale(0.9);
+      }
+    }
+
+    /* адаптивность */
+    @media (max-width: 480px) {
+      .game-container {
+        padding: 1.2rem;
+      }
+      .clicker-button {
+        font-size: 2rem;
+        padding: 1.4rem;
+      }
+      .score-value {
+        font-size: 2.8rem;
+      }
+      .stat-number {
+        font-size: 1.3rem;
+      }
+      .upgrade-name {
+        font-size: 1rem;
+      }
+      button.buy-btn {
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+      }
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      color: #4e6590;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <!-- Счёт -->
+  <div class="score-area">
+    <div class="score-label">🍪 ОЧКИ</div>
+    <div class="score-value" id="scoreDisplay">0</div>
+  </div>
+
+  <!-- Гигантская кнопка клика -->
+  <button class="clicker-button" id="clickBtn">
+    👆 КЛИК 👆
+  </button>
+
+  <!-- Статистика -->
+  <div class="stats-panel">
+    <div class="stat-card">
+      <div class="stat-label">💥 СИЛА КЛИКА</div>
+      <div class="stat-number" id="clickPowerDisplay">1</div>
+      <div class="stat-sub">очков за клик</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🤖 АВТОКЛИКЕРЫ</div>
+      <div class="stat-number" id="autoCountDisplay">0</div>
+      <div class="stat-sub">ботов / сек</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⚡ П/СЕК</div>
+      <div class="stat-number" id="ppsDisplay">0</div>
+      <div class="stat-sub">очков в секунду</div>
+    </div>
+  </div>
+
+  <!-- Улучшения -->
+  <div class="upgrades">
+    <!-- Улучшение силы клика -->
+    <div class="upgrade-card">
+      <div class="upgrade-info">
+        <div class="upgrade-name">⚡ Усиление клика</div>
+        <div class="upgrade-desc">+1 очко за каждый клик</div>
+      </div>
+      <div class="upgrade-cost" id="clickUpgradeCost">🔮 10</div>
+      <button class="buy-btn" id="buyClickUpgradeBtn">Купить</button>
+    </div>
+
+    <!-- Автокликер -->
+    <div class="upgrade-card">
+      <div class="upgrade-info">
+        <div class="upgrade-name">🤖 Нанять автокликер</div>
+        <div class="upgrade-desc">+1 бот → даёт очки × силу клика каждую секунду</div>
+      </div>
+      <div class="upgrade-cost" id="autoUpgradeCost">⚙️ 15</div>
+      <button class="buy-btn" id="buyAutoUpgradeBtn">Купить</button>
+    </div>
+  </div>
+
+  <!-- Сброс игры -->
+  <button class="reset-btn" id="resetGameBtn">⟳ СБРОСИТЬ ПРОГРЕСС</button>
+  <footer>⚡ кликай с умом · автокликеры синергируют с силой клика</footer>
+</div>
+
+<script>
+  (function() {
+    // --- Игровые переменные ---
+    let score = 0;                // текущие очки
+    let clickPower = 1;          // очков за клик (сила клика)
+    let autoClickers = 0;        // количество автокликеров
+
+    // Для расчёта стоимости улучшений (сохраняем количество апгрейдов силы клика)
+    // clickPower = 1 + clickUpgradeLevel
+    let clickUpgradeLevel = 0;    // сколько раз купили усиление клика (старт 0 → сила 1)
+    // автоапгрейд просто равен autoClickers (стоимость зависит от текущего количества)
+
+    // --- DOM элементы ---
+    const scoreSpan = document.getElementById('scoreDisplay');
+    const clickPowerSpan = document.getElementById('clickPowerDisplay');
+    const autoCountSpan = document.getElementById('autoCountDisplay');
+    const ppsSpan = document.getElementById('ppsDisplay');
+    
+    const clickUpgradeCostSpan = document.getElementById('clickUpgradeCost');
+    const autoUpgradeCostSpan = document.getElementById('autoUpgradeCost');
+    
+    const clickBtn = document.getElementById('clickBtn');
+    const buyClickUpgradeBtn = document.getElementById('buyClickUpgradeBtn');
+    const buyAutoUpgradeBtn = document.getElementById('buyAutoUpgradeBtn');
+    const resetBtn = document.getElementById('resetGameBtn');
+
+    // --- Функция вычисления стоимости улучшений ---
+    // Стоимость улучшения силы клика: базово 10, затем +5 за каждый предыдущий уровень.
+    // Например: 1й апгрейд силы (0→1) стоит 10, 2й (1→2) стоит 15, 3й (2→3) 20...
+    function getClickUpgradeCost() {
+      return 10 + (clickUpgradeLevel * 5);
+    }
+    
+    // Стоимость автокликера: первый стоит 15, следующий 20, 25... (база 15 + 5 за каждого уже купленного)
+    function getAutoUpgradeCost() {
+      return 15 + (autoClickers * 5);
+    }
+
+    // --- Вспомогательная функция: обновить весь интерфейс (счёт, статы, кнопки, стоимости) ---
+    function updateUI() {
+      // основные цифры
+      scoreSpan.innerText = Math.floor(score); // целые всегда
+      clickPowerSpan.innerText = clickPower;
+      autoCountSpan.innerText = autoClickers;
+      
+      // очки в секунду (синергия: автокликеры * сила клика)
+      const pointsPerSec = autoClickers * clickPower;
+      ppsSpan.innerText = pointsPerSec;
+      
+      // актуальные стоимости
+      const curClickCost = getClickUpgradeCost();
+      const curAutoCost = getAutoUpgradeCost();
+      clickUpgradeCostSpan.innerText = `🔮 ${curClickCost}`;
+      autoUpgradeCostSpan.innerText = `⚙️ ${curAutoCost}`;
+      
+      // управление активностью кнопок покупки (если хватает очков)
+      if (score >= curClickCost) {
+        buyClickUpgradeBtn.disabled = false;
+      } else {
+        buyClickUpgradeBtn.disabled = true;
+      }
+      
+      if (score >= curAutoCost) {
+        buyAutoUpgradeBtn.disabled = false;
+      } else {
+        buyAutoUpgradeBtn.disabled = true;
+      }
+    }
+
+    // --- Показать всплывающее число (анимация) ---
+    function showFloatingNumber(value, clientX, clientY) {
+      const floatDiv = document.createElement('div');
+      floatDiv.className = 'float-number';
+      // форматирование: +X
+      floatDiv.innerText = `+${value}`;
+      // устанавливаем позицию относительно клика
+      floatDiv.style.left = `${clientX - 20}px`;
+      floatDiv.style.top = `${clientY - 30}px`;
+      document.body.appendChild(floatDiv);
+      // удалить после анимации
+      setTimeout(() => {
+        if (floatDiv && floatDiv.remove) floatDiv.remove();
+      }, 900);
+    }
+
+    // --- Обработчик ручного клика ---
+    function handleManualClick(event) {
+      if (!event) return;
+      let clientX, clientY;
+      if (event.touches) {
+        // для touch-событий на мобильных
+        clientX = event.touches[0].clientX;
+        clientY = event.touches[0].clientY;
+      } else {
+        clientX = event.clientX;
+        clientY = event.clientY;
+      }
+      
+      // прибавляем очки в соответствии с силой клика
+      score += clickPower;
+      updateUI();
+      
+      // красивый всплывающий +число
+      showFloatingNumber(clickPower, clientX, clientY);
+      
+      // небольшой визуальный фидбек на кнопке (уже есть css :active)
+    }
+    
+    // --- Покупка улучшения силы клика ---
+    function buyClickUpgrade() {
+      const cost = getClickUpgradeCost();
+      if (score >= cost) {
+        score -= cost;
+        clickUpgradeLevel++;
+        // пересчёт силы клика: старт с 1, каждый уровень +1
+        clickPower = 1 + clickUpgradeLevel;
+        updateUI();
+        
+        // небольшой флоат о покупке (информация)
+        const btnRect = buyClickUpgradeBtn.getBoundingClientRect();
+        const centerX = btnRect.left + btnRect.width / 2;
+        const centerY = btnRect.top + btnRect.height / 2;
+        showFloatingNumber(`⚡ +1 сила`, centerX, centerY);
+      } else {
+        // визуальный дефицит (необязательно)
+        buyClickUpgradeBtn.style.transform = 'scale(0.97)';
+        setTimeout(() => { buyClickUpgradeBtn.style.transform = ''; }, 120);
+      }
+    }
+    
+    // --- Покупка автокликера ---
+    function buyAutoUpgrade() {
+      const cost = getAutoUpgradeCost();
+      if (score >= cost) {
+        score -= cost;
+        autoClickers++;
+        updateUI();
+        
+        const btnRect = buyAutoUpgradeBtn.getBoundingClientRect();
+        const centerX = btnRect.left + btnRect.width / 2;
+        const centerY = btnRect.top + btnRect.height / 2;
+        showFloatingNumber(`🤖 +1 бот`, centerX, centerY);
+      } else {
+        buyAutoUpgradeBtn.style.transform = 'scale(0.97)';
+        setTimeout(() => { buyAutoUpgradeBtn.style.transform = ''; }, 120);
+      }
+    }
+    
+    // --- Сброс игры полностью ---
+    function resetGame() {
+      score = 0;
+      clickUpgradeLevel = 0;
+      clickPower = 1;
+      autoClickers = 0;
+      updateUI();
+      
+      // дополнительная вспышка сообщения
+      const container = document.querySelector('.game-container');
+      const rect = container.getBoundingClientRect();
+      showFloatingNumber(`🔄 СБРОС`, rect.left + rect.width/2, rect.top + 40);
+    }
+    
+    // --- Автоматическая генерация очков (каждую секунду от автокликеров) ---
+    let autoInterval = null;
+    function startAutoGeneration() {
+      if (autoInterval) clearInterval(autoInterval);
+      autoInterval = setInterval(() => {
+        if (autoClickers > 0) {
+          // каждый автокликер приносит очки, равные текущей силе клика, за секунду
+          const generated = autoClickers * clickPower;
+          if (generated > 0) {
+            score += generated;
+            updateUI();
+            
+            // легкий эффект накопления, но не спамим флоатами каждую секунду, чтобы не перегружать
+            // добавим ненавязчиво только если генерация заметная, опционально
+            // но для пущей наглядности можно показывать небольшой "+..." в центре статистики
+            // сделаем легкий "авто+" эффект раз в 2 секунды? но лучше минимализм.
+            // чтобы игрок видел отдачу, добавим уведомление на панель статистики (мигание)
+            const ppsElement = document.getElementById('ppsDisplay');
+            if (ppsElement) {
+              ppsElement.style.transform = 'scale(1.1)';
+              setTimeout(() => { if(ppsElement) ppsElement.style.transform = ''; }, 150);
+            }
+          }
+        }
+      }, 1000);
+    }
+    
+    // --- Добавление слушателей с поддержкой тач / мышь, чтобы всплывали цифры ---
+    function bindEvents() {
+      // клик по главной кнопке
+      clickBtn.addEventListener('click', (e) => {
+        handleManualClick(e);
+      });
+      // для touch-устройств, чтобы точно ловить координаты (preventDefault не обязательно)
+      clickBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault(); // чтобы не было зума или скролла
+        const touch = e.touches[0];
+        const fakeEvent = { clientX: touch.clientX, clientY: touch.clientY, touches: e.touches };
+        handleManualClick(fakeEvent);
+      });
+      
+      // кнопки улучшений
+      buyClickUpgradeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        buyClickUpgrade();
+      });
+      buyAutoUpgradeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        buyAutoUpgrade();
+      });
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetGame();
+      });
+      
+      // тач для улучшений тоже (чтобы не было проблем на мобилах)
+      buyClickUpgradeBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        buyClickUpgrade();
+      });
+      buyAutoUpgradeBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        buyAutoUpgrade();
+      });
+      resetBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        resetGame();
+      });
+    }
+    
+    // --- Инициализация игры: первый UI, авто-генерация ---
+    function init() {
+      updateUI();
+      bindEvents();
+      startAutoGeneration();
+    }
+    
+    // Дополнительная защита: если вкладка не активна, интервал не нагружает, всё ок.
+    init();
+    
+    // Для корректного отображения при повторном вызове (убираем возможные баги)
+    window.addEventListener('beforeunload', () => {
+      if (autoInterval) clearInterval(autoInterval);
+    });
+  })();
+</script>
+</body>
+</html>
